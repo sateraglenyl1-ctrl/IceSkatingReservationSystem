@@ -23,15 +23,30 @@ public class Schedule implements Reservable {
         return availableSlots;
     }
 
-    
-@Override
-public boolean cancel(int numberOfPeople) {
+    @Override
+    public boolean reserve(int numberOfPeople) {
+        if (numberOfPeople <= 0 || numberOfPeople > availableSlots) {
+            return false;
+        }
 
-    if (numberOfPeople <= 0 ||
-        availableSlots + numberOfPeople > capacity) {
-        return false;
+        availableSlots -= numberOfPeople;
+        return true;
     }
 
-    availableSlots += numberOfPeople;
-    return true;
+    @Override
+    public boolean cancel(int numberOfPeople) {
+        if (numberOfPeople <= 0 ||
+            availableSlots + numberOfPeople > capacity) {
+            return false;
+        }
+
+        availableSlots += numberOfPeople;
+        return true;
+    }
+
+    public void displaySchedule() {
+        System.out.println("Time: " + timeSlot);
+        System.out.println("Available Slots: "
+                + availableSlots + "/" + capacity);
+    }
 }
