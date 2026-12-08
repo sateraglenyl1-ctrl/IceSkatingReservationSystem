@@ -1,3 +1,4 @@
+
 import java.util.Scanner;
 
 public class Main {
@@ -58,9 +59,20 @@ public class Main {
     }
 
     public static void viewTicketPackages() {
+
         System.out.println("\n--- TICKET PACKAGES ---");
-        System.out.println("1. 2-Hour Pass       - PHP 300");
-        System.out.println("2. Unlimited Day Pass - PHP 500");
+
+        // Parent-class array containing different child-class objects
+        SkatingPass[] passes = {
+            new TwoHourPass(),
+            new UnlimitedPass()
+        };
+
+        // Polymorphism: each object uses its own overridden method
+        for (SkatingPass pass : passes) {
+            System.out.println();
+            pass.displayPassDetails();
+        }
     }
 
     public static void viewSchedules() {
