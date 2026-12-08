@@ -1,0 +1,107 @@
+
+import java.util.Scanner;
+
+public class Main {
+
+    static Scanner scanner = new Scanner(System.in);
+
+    public static void main(String[] args) {
+
+        String customerName;
+        String selectedPass;
+        String selectedSchedule;
+        double ticketPrice;
+        String reservationNumber;
+
+        System.out.println("====================================");
+        System.out.println("       BOOK SKATING SESSION");
+        System.out.println("====================================");
+
+        // Enter customer name
+        System.out.print("Enter customer name: ");
+        customerName = scanner.nextLine().trim();
+
+        if (customerName.isEmpty()) {
+            System.out.println("Customer name cannot be empty!");
+            scanner.close();
+            return;
+        }
+
+        // Select ticket package
+        System.out.println("\n--- TICKET PACKAGES ---");
+        System.out.println("[1] 2-Hour Pass - PHP 300");
+        System.out.println("[2] Unlimited Day Pass - PHP 500");
+        System.out.print("Select package: ");
+
+        String passChoice = scanner.nextLine();
+
+        if (passChoice.equals("1")) {
+            selectedPass = "2-Hour Pass";
+            ticketPrice = 300;
+        } 
+        else if (passChoice.equals("2")) {
+            selectedPass = "Unlimited Day Pass";
+            ticketPrice = 500;
+        } 
+        else {
+            System.out.println("Invalid package selection!");
+            scanner.close();
+            return;
+        }
+
+        // Select arrival schedule
+        System.out.println("\n--- AVAILABLE SCHEDULES ---");
+        System.out.println("[1] 10:00 AM - 12:00 PM");
+        System.out.println("[2] 12:00 PM - 02:00 PM");
+        System.out.println("[3] 02:00 PM - 04:00 PM");
+        System.out.println("[4] 04:00 PM - 06:00 PM");
+        System.out.println("[5] 06:00 PM - 08:00 PM");
+
+        System.out.print("Select arrival schedule: ");
+        String scheduleChoice = scanner.nextLine();
+
+        switch (scheduleChoice) {
+            case "1":
+                selectedSchedule = "10:00 AM - 12:00 PM";
+                break;
+            case "2":
+                selectedSchedule = "12:00 PM - 02:00 PM";
+                break;
+            case "3":
+                selectedSchedule = "02:00 PM - 04:00 PM";
+                break;
+            case "4":
+                selectedSchedule = "04:00 PM - 06:00 PM";
+                break;
+            case "5":
+                selectedSchedule = "06:00 PM - 08:00 PM";
+                break;
+            default:
+                System.out.println("Invalid schedule selection!");
+                scanner.close();
+                return;
+        }
+
+        // Generate reservation number
+        reservationNumber = "ICE-" +
+                (System.currentTimeMillis() % 1000000);
+
+        // Confirm reservation
+        System.out.println("\n====================================");
+        System.out.println("       BOOKING CONFIRMED!");
+        System.out.println("====================================");
+
+        System.out.println("Reservation No.: " + reservationNumber);
+        System.out.println("Customer Name: " + customerName);
+        System.out.println("Ticket Package: " + selectedPass);
+        System.out.println("Arrival Schedule: " + selectedSchedule);
+        System.out.println("Ticket Price: PHP " + ticketPrice);
+        System.out.println("Status: CONFIRMED");
+
+        System.out.println("====================================");
+        System.out.println(" Thank you for booking with us!");
+        System.out.println("====================================");
+
+        scanner.close();
+    }
+}
