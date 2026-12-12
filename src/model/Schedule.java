@@ -1,3 +1,6 @@
+package model;
+
+import contracts.Reservable;
 
 public class Schedule implements Reservable {
 

@@ -1,20 +1,29 @@
 
+package model;
+
 public class Reservation {
 
+    private int reservationNumber;
     private String customerName;
     private SkatingPass skatingPass;
     private Schedule schedule;
     private int numberOfPeople;
     private double totalAmount;
 
-    public Reservation(String customerName, SkatingPass skatingPass,
-                       Schedule schedule, int numberOfPeople) {
+    public Reservation(int reservationNumber, String customerName,
+                       SkatingPass skatingPass, Schedule schedule,
+                       int numberOfPeople) {
 
+        this.reservationNumber = reservationNumber;
         this.customerName = customerName;
         this.skatingPass = skatingPass;
         this.schedule = schedule;
         this.numberOfPeople = numberOfPeople;
         this.totalAmount = skatingPass.getPrice() * numberOfPeople;
+    }
+
+    public int getReservationNumber() {
+        return reservationNumber;
     }
 
     public String getCustomerName() {
@@ -40,6 +49,7 @@ public class Reservation {
     public void displayReservation() {
 
         System.out.println("\n========== RESERVATION DETAILS ==========");
+        System.out.println("Reservation Number: " + reservationNumber);
         System.out.println("Customer Name: " + customerName);
         System.out.println("Ticket Package: " + skatingPass.getPassName());
         System.out.println("Schedule: " + schedule.getTimeSlot());

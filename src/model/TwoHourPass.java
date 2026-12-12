@@ -1,3 +1,5 @@
+package model;
+
 public class TwoHourPass extends SkatingPass {
     
     public TwoHourPass() {

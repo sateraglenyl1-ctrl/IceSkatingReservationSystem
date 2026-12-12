@@ -1,5 +1,14 @@
 
+package app;
+
 import java.util.Scanner;
+
+import contracts.Reservable;
+import model.Reservation;
+import model.Schedule;
+import model.SkatingPass;
+import model.TwoHourPass;
+import model.UnlimitedPass;
 
 public class Main {
 
@@ -23,6 +32,7 @@ public class Main {
     // Reservation records
     static Reservation[] reservations = new Reservation[100];
     static int reservationCount = 0;
+    static int nextReservationNumber = 1;
 
     public static void main(String[] args) {
 
@@ -41,7 +51,7 @@ public class Main {
             System.out.println("====================================");
             System.out.print("Enter your choice: ");
 
-            choice = scanner.nextLine();
+            choice = scanner.nextLine().trim();
 
             switch (choice) {
                 case "1":
@@ -106,44 +116,120 @@ public class Main {
 
         System.out.println("\n--- BOOK SKATING SESSION ---");
 
-        System.out.print("Enter customer name: ");
-        String customerName = scanner.nextLine().trim();
+        // Validate customer name
+        String customerName;
 
-        if (customerName.isEmpty()) {
-            System.out.println("\nCustomer name cannot be empty.");
-            return;
+        while (true) {
+            System.out.print("Enter customer name: ");
+            customerName = scanner.nextLine().trim();
+
+            if (!customerName.isEmpty() &&
+                customerName.matches("[a-zA-Z][a-zA-Z '-]*")) {
+                break;
+            }
+
+            System.out.println("\nInvalid customer name.");
+            System.out.println("Please enter letters only. Try again.\n");
         }
 
+        // Select ticket package
         viewTicketPackages();
 
-        System.out.print("\nSelect ticket package (1-2): ");
-        int passChoice = readInteger();
+        int passChoice;
 
-        if (passChoice < 1 || passChoice > passes.length) {
-            System.out.println("\nInvalid ticket package.");
-            return;
+        while (true) {
+            System.out.print("\nSelect ticket package (1-2): ");
+            passChoice = readInteger();
+
+            if (passChoice >= 1 && passChoice <= passes.length) {
+                break;
+            }
+
+            System.out.println("\nInvalid ticket package. Please select 1 or 2.");
         }
 
-        viewSchedules();
+        // Select schedule and validate available slots
+        int scheduleChoice;
+        int numberOfPeople;
 
-        System.out.print("\nSelect schedule (1-5): ");
-        int scheduleChoice = readInteger();
+        while (true) {
 
-        if (scheduleChoice < 1 || scheduleChoice > schedules.length) {
-            System.out.println("\nInvalid schedule.");
-            return;
-        }
+            viewSchedules();
 
-        System.out.print("\nEnter number of people: ");
-        int numberOfPeople = readInteger();
+            while (true) {
+                System.out.print("\nSelect schedule (1-5): ");
+                scheduleChoice = readInteger();
 
-        if (numberOfPeople <= 0) {
-            System.out.println("\nNumber of people must be at least 1.");
-            return;
+                if (scheduleChoice >= 1 &&
+                    scheduleChoice <= schedules.length) {
+                    break;
+                }
+
+                System.out.println("\nInvalid schedule. Please select 1 to 5.");
+            }
+
+            // Validate number of people
+            while (true) {
+                System.out.print("\nEnter number of people: ");
+                numberOfPeople = readInteger();
+
+                if (numberOfPeople >= 1 && numberOfPeople <= 20) {
+                    break;
+                }
+
+                System.out.println("\nInvalid number of participants.");
+                System.out.println("Please enter between 1 and 20 people.");
+            }
+
+            Schedule selectedSchedule = schedules[scheduleChoice - 1];
+
+            // Check schedule availability
+            if (numberOfPeople <= selectedSchedule.getAvailableSlots()) {
+                break;
+            }
+
+            System.out.println("\nNot enough available slots for this schedule.");
+            System.out.println("Available slots: " +
+                selectedSchedule.getAvailableSlots());
+            System.out.println("Please choose another schedule.\n");
         }
 
         SkatingPass selectedPass = passes[passChoice - 1];
         Schedule selectedSchedule = schedules[scheduleChoice - 1];
+
+        // Calculate total amount
+        double totalAmount = selectedPass.getPrice() * numberOfPeople;
+
+        // Display reservation summary
+        System.out.println("\n========== RESERVATION SUMMARY ==========");
+        System.out.println("Customer Name: " + customerName);
+        System.out.println("Ticket Package: " + selectedPass.getPassName());
+        System.out.println("Schedule: " + selectedSchedule.getTimeSlot());
+        System.out.println("Number of People: " + numberOfPeople);
+        System.out.println("Price per Person: PHP " + selectedPass.getPrice());
+        System.out.println("-----------------------------------------");
+        System.out.println("TOTAL AMOUNT: PHP " + totalAmount);
+        System.out.println("=========================================");
+
+        // Ask for confirmation
+        String confirmation;
+
+        while (true) {
+            System.out.print("\nConfirm reservation? (Y/N): ");
+            confirmation = scanner.nextLine().trim();
+
+            if (confirmation.equalsIgnoreCase("Y") ||
+                confirmation.equalsIgnoreCase("N")) {
+                break;
+            }
+
+            System.out.println("\nInvalid input. Please enter Y or N.");
+        }
+
+        if (confirmation.equalsIgnoreCase("N")) {
+            System.out.println("\nReservation cancelled. No booking was saved.");
+            return;
+        }
 
         // Interface reference demonstrating interface-based programming
         Reservable reservableSchedule = selectedSchedule;
@@ -151,6 +237,7 @@ public class Main {
         if (reservableSchedule.reserve(numberOfPeople)) {
 
             Reservation newReservation = new Reservation(
+                nextReservationNumber,
                 customerName,
                 selectedPass,
                 selectedSchedule,
@@ -161,13 +248,15 @@ public class Main {
             reservationCount++;
 
             System.out.println("\nReservation successful!");
-            System.out.println("Reservation Number: " + reservationCount);
+            System.out.println("Reservation Number: " + nextReservationNumber);
+
+            nextReservationNumber++;
 
             newReservation.displayReservation();
 
         } else {
             System.out.println("\nReservation failed!");
-            System.out.println("Not enough available slots.");
+            System.out.println("The selected schedule is no longer available.");
         }
     }
 
@@ -182,8 +271,7 @@ public class Main {
 
         for (int i = 0; i < reservationCount; i++) {
 
-            System.out.println("\nReservation Number: " + (i + 1));
-
+            System.out.println();
             reservations[i].displayReservation();
         }
     }
@@ -199,17 +287,21 @@ public class Main {
 
         viewReservation();
 
-        System.out.print("\nEnter reservation number to cancel: ");
-        int reservationNumber = readInteger();
+        int reservationNumber;
 
-        if (reservationNumber < 1 ||
-            reservationNumber > reservationCount) {
+        while (true) {
+            System.out.print("\nEnter reservation number to cancel: ");
+            reservationNumber = readInteger();
+
+            if (findReservationIndex(reservationNumber) != -1) {
+                break;
+            }
 
             System.out.println("\nInvalid reservation number.");
-            return;
+            System.out.println("Please select an existing reservation.");
         }
 
-        int index = reservationNumber - 1;
+        int index = findReservationIndex(reservationNumber);
 
         Reservation selectedReservation = reservations[index];
 
@@ -231,17 +323,31 @@ public class Main {
             reservations[reservationCount - 1] = null;
             reservationCount--;
 
-            System.out.println("\nReservation successfully cancelled!");
+            System.out.println("\nReservation #" + reservationNumber +
+                " successfully cancelled!");
         } else {
             System.out.println("\nUnable to cancel reservation.");
         }
+    }
+
+    // Finds a reservation using its permanent number
+    public static int findReservationIndex(int reservationNumber) {
+
+        for (int i = 0; i < reservationCount; i++) {
+
+            if (reservations[i].getReservationNumber() == reservationNumber) {
+                return i;
+            }
+        }
+
+        return -1;
     }
 
     // Handles invalid number inputs
     public static int readInteger() {
 
         try {
-            return Integer.parseInt(scanner.nextLine());
+            return Integer.parseInt(scanner.nextLine().trim());
         } catch (NumberFormatException e) {
             return -1;
         }
